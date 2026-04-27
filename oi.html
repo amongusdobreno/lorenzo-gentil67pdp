@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Secreto</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e8f5e9;
+            color: #1b5e20;
+            text-align: center;
+            padding: 30px 10px;
+        }
+
+        h1 {
+            color: #2e7d32;
+            margin-bottom: 30px;
+            transition: color 0.5s;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-left: 5px solid #4caf50;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: left;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .action {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .clue {
+            font-size: 15px;
+            font-style: italic;
+            color: #666;
+            background-color: #f1f8e9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* O botão secreto disfarçado */
+        #botao-misterio {
+            background-color: transparent;
+            border: 2px solid transparent;
+            font-size: 40px;
+            cursor: pointer;
+            padding: 10px;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        #botao-misterio:hover {
+            transform: scale(1.2);
+        }
+
+        /* O novo botão para revelar o livro */
+        #botao-revelar {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background-color 0.3s;
+            animation: fadeIn 1s;
+        }
+
+        #botao-revelar:hover {
+            background-color: #1b5e20;
+        }
+
+        /* Mensagem final com o nome do livro */
+        .final-card {
+            background-color: #4caf50;
+            color: white;
+            font-size: 22px;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.1);
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 id="titulo-jogo">Desafio Secreto 🤫</h1>
+
+        <div id="tabuleiro"></div>
+
+        <button id="botao-misterio" title="...">Resolver</button>
+        <button id="botao-revelar" class="hidden">Revelar nome do livro 📖</button>
+    </div>
+
+    <script>
+        const dadosDesafio = [
+            {
+                acao: "1. Levante uma mão, depois abaixe essa mão e levante a outra, bem rápido!",
+                pista: "🌿 Pista: Ele tinha uma cidade poluída."
+            },
+            {
+                acao: "2. Bata a mão na pessoa da esquerda 1 vez.",
+                pista: "🌿 Pista: Ele começou a plantar flores."
+            },
+            {
+                acao: "3. Faça a dança da chuva!",
+                pista: "🌿 Pista: Era nos trilhos de trem."
+            },
+            {
+                acao: "4. Levante a mão pra cima, abaixe ela e levante a outra, faça bem rápido<br>(NÃO É SÓ COM A PONTA DO DEDO!).",
+                pista: "🌿 Pista: A nave cobriu o jardim dele, mas depois ele conseguiu recuperar o jardim."
+            },
+            {
+                acao: "5. Comece uma luta entre seu apontador e sua borracha.",
+                pista: "🌿 Pista: A cidade ficou florida."
+            }
+        ];
+
+        let faseAtual = 0;
+        const tabuleiro = document.getElementById('tabuleiro');
+        const botaoMisterio = document.getElementById('botao-misterio');
+        const botaoRevelar = document.getElementById('botao-revelar');
+        const titulo = document.getElementById('titulo-jogo');
+
+        // Função para criar o "cartão" da fase atual
+        function criarFase(index) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.id = 'fase-' + index;
+
+            const divAcao = document.createElement('div');
+            divAcao.className = 'action';
+            divAcao.innerHTML = dadosDesafio[index].acao;
+            card.appendChild(divAcao);
+
+            const divPista = document.createElement('div');
+            divPista.className = 'clue hidden';
+            divPista.id = 'pista-' + index;
+            divPista.innerHTML = dadosDesafio[index].pista;
+            card.appendChild(divPista);
+
+            tabuleiro.appendChild(card);
+        }
+
+        // Inicia o jogo colocando a primeira fase na tela
+        criarFase(0);
+
+        // Lógica de quando clica no botão "resolver" (a folhinha)
+        botaoMisterio.addEventListener('click', function() {
+            if (faseAtual < dadosDesafio.length) {
+                
+                // Mostra a pista da fase que ele acabou de fazer
+                document.getElementById('pista-' + faseAtual).classList.remove('hidden');
+
+                faseAtual++;
+
+                // Se ainda tiver fases, cria a próxima
+                if (faseAtual < dadosDesafio.length) {
+                    criarFase(faseAtual);
+                } else {
+                    // Se acabaram as fases, esconde a folhinha e mostra o botão final
+                    botaoMisterio.classList.add('hidden');
+                    botaoRevelar.classList.remove('hidden');
+                }
+
+                // Desce a tela automaticamente para ele ver a nova fase ou o novo botão
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }
+        });
+
+        // Lógica para o botão final revelar o nome do livro
+        botaoRevelar.addEventListener('click', function() {
+            const cartaFinal = document.createElement('div');
+            cartaFinal.className = 'final-card';
+            cartaFinal.innerHTML = "📖 O livro é:<br><strong>O Jardim Curioso</strong>!";
+            tabuleiro.appendChild(cartaFinal);
+
+            titulo.innerHTML = "O Jardim Curioso 🚂🌿";
+            botaoRevelar.classList.add('hidden'); // Some com o botão de revelar
+
+            // Desce a tela
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        });
+    </script>
+
+</body>
+</html>
